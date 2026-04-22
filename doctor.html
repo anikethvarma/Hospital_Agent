@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Portal</title>
+    <style>
+        :root {
+            --bg: #eef4f8;
+            --card: #ffffff;
+            --line: #d8e3ec;
+            --text: #183042;
+            --muted: #5f7383;
+            --accent: #0b79d0;
+            --accent-dark: #095d9f;
+            --soft: #e8f4ff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", sans-serif;
+            background: linear-gradient(180deg, #f6fafc 0%, var(--bg) 100%);
+            color: var(--text);
+        }
+
+        .page {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 28px;
+        }
+
+        .hero {
+            margin-bottom: 22px;
+        }
+
+        .hero h1 {
+            margin: 0 0 8px;
+            font-size: 32px;
+        }
+
+        .hero p {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            box-shadow: 0 18px 40px rgba(18, 48, 66, 0.08);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            margin: 0 0 14px;
+            font-size: 20px;
+        }
+
+        .list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .item {
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 14px;
+            background: #fcfeff;
+            cursor: pointer;
+            transition: background 0.2s;
+            position: relative;
+        }
+
+        .item:hover {
+            background: var(--soft);
+        }
+
+        .item-title {
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #ff6b6b;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        button {
+            border: 0;
+            border-radius: 12px;
+            padding: 12px 14px;
+            cursor: pointer;
+            font-weight: 600;
+            font: inherit;
+        }
+
+        .primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .secondary {
+            background: var(--soft);
+            color: var(--accent-dark);
+        }
+
+        button:disabled {
+            opacity: 0.7;
+            cursor: wait;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .metric {
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 14px;
+            background: #fcfeff;
+        }
+
+        .metric .label {
+            color: var(--muted);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 6px;
+        }
+
+        .metric .value {
+            font-size: 15px;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .timeline {
+            display: grid;
+            gap: 10px;
+        }
+
+        .timeline-item {
+            border-left: 3px solid var(--accent);
+            padding-left: 14px;
+            padding-bottom: 10px;
+        }
+
+        .timeline-date {
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+
+        .timeline-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .timeline-notes {
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 10px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        th {
+            font-weight: 600;
+            color: var(--muted);
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .interaction-item {
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 14px;
+            background: #fcfeff;
+            margin-bottom: 12px;
+        }
+
+        .interaction-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .interaction-symptom {
+            font-weight: 700;
+        }
+
+        .interaction-meta {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .interaction-message {
+            margin-top: 8px;
+            padding: 10px;
+            background: #f7fbff;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-new {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-reviewed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .back-button {
+            margin-bottom: 20px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 980px) {
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <div id="patient-list-view">
+            <div class="hero">
+                <h1 id="doctor-name">Doctor Portal</h1>
+                <p id="doctor-specialty"></p>
+            </div>
+
+            <section class="card">
+                <h2>My Patients</h2>
+                <div id="patients-list" class="list">
+                    <div class="muted">Loading patients...</div>
+                </div>
+            </section>
+        </div>
+
+        <div id="patient-detail-view" class="hidden">
+            <button class="secondary back-button" onclick="showPatientList()">← Back to Patient List</button>
+
+            <div class="hero">
+                <h1 id="patient-name">Patient Details</h1>
+                <p id="patient-doctor"></p>
+            </div>
+
+            <div class="summary-grid">
+                <div class="metric">
+                    <div class="label">Latest Surgery</div>
+                    <div id="detail-surgery" class="value">-</div>
+                </div>
+                <div class="metric">
+                    <div class="label">Latest Severity</div>
+                    <div id="detail-severity" class="value">-</div>
+                </div>
+                <div class="metric">
+                    <div class="label">Latest Risk</div>
+                    <div id="detail-risk" class="value">-</div>
+                </div>
+                <div class="metric">
+                    <div class="label">Next Appointment</div>
+                    <div id="detail-appointment" class="value">-</div>
+                </div>
+            </div>
+
+            <section class="card">
+                <h2>Surgery Timeline</h2>
+                <div id="surgeries-timeline" class="timeline">
+                    <div class="muted">No surgeries recorded</div>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2>Active Medications</h2>
+                <div id="medications-table">
+                    <div class="muted">No active medications</div>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2>Interaction History</h2>
+                <button id="mark-reviewed-button" class="primary" style="margin-bottom: 14px;">Mark All Reviewed</button>
+                <div id="interactions-list">
+                    <div class="muted">No interactions recorded</div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const doctorId = urlParams.get("doctor_id");
+
+        let currentDoctorData = null;
+        let currentPatientId = null;
+
+        async function loadDoctorPortal() {
+            try {
+                const response = await fetch(`/api/doctor/${doctorId}/portal`);
+                const data = await response.json();
+                currentDoctorData = data;
+
+                document.getElementById("doctor-name").textContent = data.doctor.name;
+                document.getElementById("doctor-specialty").textContent = data.doctor.specialty;
+
+                renderPatientList(data.patients);
+            } catch (error) {
+                document.getElementById("patients-list").innerHTML = '<div class="muted">Failed to load patients</div>';
+            }
+        }
+
+        function renderPatientList(patients) {
+            const container = document.getElementById("patients-list");
+            
+            if (!patients || patients.length === 0) {
+                container.innerHTML = '<div class="muted">No patients assigned</div>';
+                return;
+            }
+
+            container.innerHTML = "";
+            patients.forEach(patient => {
+                const item = document.createElement("div");
+                item.className = "item";
+                item.onclick = () => loadPatientDetail(patient.patient_id);
+
+                const title = document.createElement("div");
+                title.className = "item-title";
+                title.textContent = patient.patient_name;
+                if (patient.new_activity) {
+                    const badge = document.createElement("span");
+                    badge.className = "badge";
+                    badge.textContent = `${patient.unread_count} new`;
+                    title.appendChild(badge);
+                }
+                item.appendChild(title);
+
+                const details = document.createElement("div");
+                details.className = "muted";
+                const surgeryText = patient.latest_surgery ? `${patient.latest_surgery} (${patient.latest_surgery_date})` : "No surgeries";
+                const severityText = patient.latest_severity || "No interactions";
+                const riskText = patient.latest_risk || "-";
+                details.textContent = `Surgery: ${surgeryText} | Severity: ${severityText} | Risk: ${riskText}`;
+                item.appendChild(details);
+
+                if (patient.next_appointment) {
+                    const appt = document.createElement("div");
+                    appt.className = "muted";
+                    appt.style.marginTop = "6px";
+                    appt.textContent = `Next appointment: ${patient.next_appointment}`;
+                    item.appendChild(appt);
+                }
+
+                container.appendChild(item);
+            });
+        }
+
+        async function loadPatientDetail(patientId) {
+            currentPatientId = patientId;
+            
+            try {
+                const response = await fetch(`/api/doctor/${doctorId}/patients/${patientId}`);
+                const data = await response.json();
+
+                document.getElementById("patient-name").textContent = data.patient.name;
+                document.getElementById("patient-doctor").textContent = `Primary Doctor: ${currentDoctorData.doctor.name}`;
+
+                // Update summary metrics
+                const latestSurgery = data.surgeries[0];
+                document.getElementById("detail-surgery").textContent = latestSurgery 
+                    ? `${latestSurgery.surgery_name} (${latestSurgery.surgery_date})`
+                    : "No surgeries";
+
+                const latestInteraction = data.interactions[0];
+                document.getElementById("detail-severity").textContent = latestInteraction 
+                    ? latestInteraction.severity 
+                    : "-";
+                document.getElementById("detail-risk").textContent = latestInteraction 
+                    ? latestInteraction.risk 
+                    : "-";
+                document.getElementById("detail-appointment").textContent = data.next_appointment 
+                    ? data.next_appointment.scheduled_for 
+                    : "None scheduled";
+
+                renderSurgeryTimeline(data.surgeries);
+                renderMedicationsTable(data.medications);
+                renderInteractions(data.interactions);
+
+                showPatientDetail();
+            } catch (error) {
+                alert("Failed to load patient details");
+            }
+        }
+
+        function renderSurgeryTimeline(surgeries) {
+            const container = document.getElementById("surgeries-timeline");
+            
+            if (!surgeries || surgeries.length === 0) {
+                container.innerHTML = '<div class="muted">No surgeries recorded</div>';
+                return;
+            }
+
+            container.innerHTML = "";
+            surgeries.forEach(surgery => {
+                const item = document.createElement("div");
+                item.className = "timeline-item";
+
+                const date = document.createElement("div");
+                date.className = "timeline-date";
+                date.textContent = surgery.surgery_date;
+                item.appendChild(date);
+
+                const title = document.createElement("div");
+                title.className = "timeline-title";
+                title.textContent = surgery.surgery_name;
+                item.appendChild(title);
+
+                if (surgery.notes) {
+                    const notes = document.createElement("div");
+                    notes.className = "timeline-notes";
+                    notes.textContent = surgery.notes;
+                    item.appendChild(notes);
+                }
+
+                container.appendChild(item);
+            });
+        }
+
+        function renderMedicationsTable(medications) {
+            const container = document.getElementById("medications-table");
+            
+            if (!medications || medications.length === 0) {
+                container.innerHTML = '<div class="muted">No active medications</div>';
+                return;
+            }
+
+            const table = document.createElement("table");
+            table.innerHTML = `
+                <thead>
+                    <tr>
+                        <th>Medication</th>
+                        <th>Dosage</th>
+                        <th>Frequency</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            `;
+
+            const tbody = table.querySelector("tbody");
+            medications.forEach(med => {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${med.medication_name}</td>
+                    <td>${med.dosage}</td>
+                    <td>${med.frequency}</td>
+                    <td>${med.notes || "-"}</td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            container.innerHTML = "";
+            container.appendChild(table);
+        }
+
+        function renderInteractions(interactions) {
+            const container = document.getElementById("interactions-list");
+            
+            if (!interactions || interactions.length === 0) {
+                container.innerHTML = '<div class="muted">No interactions recorded</div>';
+                return;
+            }
+
+            container.innerHTML = "";
+            interactions.forEach(interaction => {
+                const item = document.createElement("div");
+                item.className = "interaction-item";
+
+                const header = document.createElement("div");
+                header.className = "interaction-header";
+
+                const symptom = document.createElement("div");
+                symptom.className = "interaction-symptom";
+                symptom.textContent = `${interaction.extracted_symptom} (${interaction.severity})`;
+                header.appendChild(symptom);
+
+                const statusBadge = document.createElement("span");
+                statusBadge.className = `status-badge status-${interaction.review_status}`;
+                statusBadge.textContent = interaction.review_status;
+                header.appendChild(statusBadge);
+
+                item.appendChild(header);
+
+                const meta = document.createElement("div");
+                meta.className = "interaction-meta";
+                meta.textContent = `${interaction.created_at} | Risk: ${interaction.risk} | Decision: ${interaction.decision}`;
+                item.appendChild(meta);
+
+                const patientMsg = document.createElement("div");
+                patientMsg.className = "interaction-message";
+                patientMsg.innerHTML = `<strong>Patient:</strong> ${interaction.patient_message}`;
+                item.appendChild(patientMsg);
+
+                const agentMsg = document.createElement("div");
+                agentMsg.className = "interaction-message";
+                agentMsg.innerHTML = `<strong>Agent:</strong> ${interaction.agent_response}`;
+                item.appendChild(agentMsg);
+
+                container.appendChild(item);
+            });
+        }
+
+        async function markAllReviewed() {
+            const button = document.getElementById("mark-reviewed-button");
+            button.disabled = true;
+            button.textContent = "Marking...";
+
+            try {
+                const response = await fetch(`/api/doctor/${doctorId}/patients/${currentPatientId}/review`, {
+                    method: "POST"
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    alert(`Marked ${data.reviewed_count} interaction(s) as reviewed`);
+                    loadPatientDetail(currentPatientId);
+                }
+            } catch (error) {
+                alert("Failed to mark interactions as reviewed");
+            } finally {
+                button.disabled = false;
+                button.textContent = "Mark All Reviewed";
+            }
+        }
+
+        function showPatientList() {
+            document.getElementById("patient-list-view").classList.remove("hidden");
+            document.getElementById("patient-detail-view").classList.add("hidden");
+            loadDoctorPortal();
+        }
+
+        function showPatientDetail() {
+            document.getElementById("patient-list-view").classList.add("hidden");
+            document.getElementById("patient-detail-view").classList.remove("hidden");
+        }
+
+        document.getElementById("mark-reviewed-button").addEventListener("click", markAllReviewed);
+
+        if (doctorId) {
+            loadDoctorPortal();
+        } else {
+            document.getElementById("patients-list").innerHTML = '<div class="muted">No doctor ID provided</div>';
+        }
+    </script>
+</body>
+</html>

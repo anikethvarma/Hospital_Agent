@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthcare Portal - Role Selection</title>
+    <style>
+        :root {
+            --bg: #eef4f8;
+            --card: #ffffff;
+            --line: #d8e3ec;
+            --text: #183042;
+            --muted: #5f7383;
+            --accent: #0b79d0;
+            --accent-dark: #095d9f;
+            --soft: #e8f4ff;
+            --success: #198754;
+            --success-light: #d1e7dd;
+            --danger: #dc3545;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", sans-serif;
+            background: linear-gradient(180deg, #f6fafc 0%, var(--bg) 100%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .page {
+            max-width: 960px;
+            width: 100%;
+            padding: 28px;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .hero h1 { margin: 0 0 8px; font-size: 36px; }
+        .hero p  { margin: 0; color: var(--muted); font-size: 16px; }
+
+        .portal-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            box-shadow: 0 18px 40px rgba(18, 48, 66, 0.08);
+            padding: 28px;
+        }
+
+        h2 { margin: 0 0 18px; font-size: 22px; }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        select, input[type="text"] {
+            width: 100%;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px 14px;
+            background: #fbfdff;
+            color: var(--text);
+            font: inherit;
+            margin-bottom: 18px;
+            transition: border-color 0.2s;
+        }
+
+        select:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        button {
+            width: 100%;
+            border: 0;
+            border-radius: 12px;
+            padding: 14px;
+            cursor: pointer;
+            font-weight: 600;
+            font: inherit;
+            background: var(--accent);
+            color: white;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        button:hover   { background: var(--accent-dark); }
+        button:active  { transform: scale(0.98); }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Add Patient card */
+        .add-card {
+            grid-column: 1 / -1;
+        }
+
+        .add-card-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .add-card-inner div p {
+            margin: 4px 0 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .add-card-inner div h2 { margin: 0; }
+
+        .btn-add {
+            width: auto;
+            padding: 12px 28px;
+            border-radius: 12px;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Modal overlay */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 30, 50, 0.45);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.open { display: flex; }
+
+        .modal {
+            background: var(--card);
+            border-radius: 20px;
+            box-shadow: 0 32px 80px rgba(10, 30, 50, 0.2);
+            padding: 36px;
+            width: 100%;
+            max-width: 460px;
+            animation: slideUp 0.25s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal h2 { margin: 0 0 24px; font-size: 22px; }
+
+        .modal-footer {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .modal-footer button { margin: 0; }
+
+        .btn-secondary {
+            background: var(--soft);
+            color: var(--accent-dark);
+        }
+
+        .btn-secondary:hover { background: #d5eaf9; }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            padding: 14px 20px;
+            border-radius: 14px;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            z-index: 200;
+            transform: translateY(80px);
+            opacity: 0;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            max-width: 340px;
+        }
+
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast.success { background: var(--success-light); color: var(--success); border: 1px solid #a3cfbb; }
+        .toast.error   { background: #f8d7da; color: var(--danger); border: 1px solid #f1aeb5; }
+
+        .error-msg {
+            color: var(--danger);
+            font-size: 13px;
+            margin: -12px 0 14px;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .portal-grid { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 28px; }
+            .modal { margin: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <div class="hero">
+            <h1>Healthcare Portal</h1>
+            <p>Select your role to access the appropriate portal</p>
+        </div>
+
+        <div class="portal-grid">
+            <!-- Doctor Portal -->
+            <section class="card">
+                <h2>Doctor Portal</h2>
+                <label for="doctor-select">Select Doctor</label>
+                <select id="doctor-select">
+                    <option value="">Loading doctors...</option>
+                </select>
+                <button id="doctor-button" disabled>Enter Doctor Portal</button>
+            </section>
+
+            <!-- Patient Portal -->
+            <section class="card">
+                <h2>Patient Portal</h2>
+                <label for="patient-select">Select Patient</label>
+                <select id="patient-select">
+                    <option value="">Loading patients...</option>
+                </select>
+                <button id="patient-button" disabled>Enter Patient Portal</button>
+            </section>
+
+            <!-- Add Patient -->
+            <section class="card add-card">
+                <div class="add-card-inner">
+                    <div>
+                        <h2>Add New Patient</h2>
+                        <p>Register a new patient and assign a primary doctor</p>
+                    </div>
+                    <button class="btn-add" id="open-add-patient">
+                        <span>＋</span> Add Patient
+                    </button>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Add Patient Modal -->
+    <div class="modal-overlay" id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal">
+            <h2 id="modal-title">Register New Patient</h2>
+
+            <label for="new-patient-name">Full Name</label>
+            <input type="text" id="new-patient-name" placeholder="e.g. Anika Verma" maxlength="120" autocomplete="off">
+            <div class="error-msg" id="name-error">Please enter a patient name.</div>
+
+            <label for="new-patient-doctor">Assign Primary Doctor</label>
+            <select id="new-patient-doctor">
+                <option value="">Loading doctors...</option>
+            </select>
+            <div class="error-msg" id="doctor-error">Please select a doctor.</div>
+
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cancel-add-patient">Cancel</button>
+                <button id="submit-add-patient">Register Patient</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const doctorSelect  = document.getElementById("doctor-select");
+        const patientSelect = document.getElementById("patient-select");
+        const doctorButton  = document.getElementById("doctor-button");
+        const patientButton = document.getElementById("patient-button");
+        const modalOverlay  = document.getElementById("modal-overlay");
+        const nameInput     = document.getElementById("new-patient-name");
+        const modalDoctor   = document.getElementById("new-patient-doctor");
+        const nameError     = document.getElementById("name-error");
+        const doctorError   = document.getElementById("doctor-error");
+        const toast         = document.getElementById("toast");
+
+        let allDoctors = [];
+
+        // ── Helpers ──────────────────────────────────────────────────────────
+
+        function showToast(message, type = "success") {
+            toast.textContent = message;
+            toast.className = `toast ${type} show`;
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => {
+                toast.classList.remove("show");
+            }, 4000);
+        }
+
+        function openModal() {
+            nameInput.value = "";
+            nameError.style.display = "none";
+            doctorError.style.display = "none";
+            modalOverlay.classList.add("open");
+            nameInput.focus();
+        }
+
+        function closeModal() {
+            modalOverlay.classList.remove("open");
+        }
+
+        // ── Load data ─────────────────────────────────────────────────────────
+
+        async function loadDoctors() {
+            try {
+                const res = await fetch("/api/hospital/doctors");
+                allDoctors = await res.json();
+
+                // Populate landing select (show designation)
+                doctorSelect.innerHTML = '<option value="">-- Select a doctor --</option>';
+                allDoctors.forEach(d => {
+                    const opt = document.createElement("option");
+                    opt.value = d.id;
+                    opt.textContent = `${d.name} · ${d.specialty} [${d.designation}]`;
+                    doctorSelect.appendChild(opt);
+                });
+
+                // Populate modal select (group by department)
+                modalDoctor.innerHTML = '<option value="">-- Choose a doctor --</option>';
+                const byDept = {};
+                allDoctors.forEach(d => {
+                    (byDept[d.department] = byDept[d.department] || []).push(d);
+                });
+                Object.entries(byDept).forEach(([dept, docs]) => {
+                    const grp = document.createElement("optgroup");
+                    grp.label = dept;
+                    docs.forEach(d => {
+                        const opt = document.createElement("option");
+                        opt.value = d.id;
+                        opt.textContent = `${d.name} (${d.designation})`;
+                        grp.appendChild(opt);
+                    });
+                    modalDoctor.appendChild(grp);
+                });
+            } catch {
+                doctorSelect.innerHTML = '<option value="">Failed to load doctors</option>';
+            }
+        }
+
+        async function loadPatients() {
+            try {
+                const res = await fetch("/api/patients");
+                const patients = await res.json();
+                patientSelect.innerHTML = '<option value="">-- Select a patient --</option>';
+                patients.forEach(p => {
+                    const opt = document.createElement("option");
+                    opt.value = p.id;
+                    opt.textContent = p.name;
+                    patientSelect.appendChild(opt);
+                });
+            } catch {
+                patientSelect.innerHTML = '<option value="">Failed to load patients</option>';
+            }
+        }
+
+        // ── Events ────────────────────────────────────────────────────────────
+
+        doctorSelect.addEventListener("change",  () => doctorButton.disabled  = !doctorSelect.value);
+        patientSelect.addEventListener("change", () => patientButton.disabled = !patientSelect.value);
+
+        doctorButton.addEventListener("click", () => {
+            if (doctorSelect.value) window.location.href = `/doctor.html?doctor_id=${doctorSelect.value}`;
+        });
+
+        patientButton.addEventListener("click", () => {
+            if (patientSelect.value) window.location.href = `/patient.html?patient_id=${patientSelect.value}`;
+        });
+
+        document.getElementById("open-add-patient").addEventListener("click", openModal);
+        document.getElementById("cancel-add-patient").addEventListener("click", closeModal);
+
+        // Close on backdrop click
+        modalOverlay.addEventListener("click", e => { if (e.target === modalOverlay) closeModal(); });
+
+        // Close on Escape
+        document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
+        // Submit new patient
+        document.getElementById("submit-add-patient").addEventListener("click", async () => {
+            // Validate
+            let valid = true;
+            if (!nameInput.value.trim()) {
+                nameError.style.display = "block"; valid = false;
+            } else {
+                nameError.style.display = "none";
+            }
+            if (!modalDoctor.value) {
+                doctorError.style.display = "block"; valid = false;
+            } else {
+                doctorError.style.display = "none";
+            }
+            if (!valid) return;
+
+            const btn = document.getElementById("submit-add-patient");
+            btn.disabled = true;
+            btn.textContent = "Registering...";
+
+            try {
+                const res = await fetch("/api/patients", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        name: nameInput.value.trim(),
+                        primary_doctor_id: parseInt(modalDoctor.value),
+                    }),
+                });
+
+                if (!res.ok) {
+                    const err = await res.json();
+                    showToast(err.detail || "Registration failed", "error");
+                    return;
+                }
+
+                const patient = await res.json();
+                closeModal();
+                showToast(
+                    `✓ ${patient.name} registered (ID ${patient.id}) under ${patient.primary_doctor_name}`,
+                    "success"
+                );
+                // Refresh patient dropdown
+                await loadPatients();
+
+                // Auto-select the new patient
+                patientSelect.value = patient.id;
+                patientButton.disabled = false;
+
+            } catch (err) {
+                showToast("Network error — please try again", "error");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Register Patient";
+            }
+        });
+
+        // ── Init ──────────────────────────────────────────────────────────────
+        loadDoctors();
+        loadPatients();
+    </script>
+</body>
+</html>
